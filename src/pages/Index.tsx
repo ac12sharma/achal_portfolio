@@ -27,13 +27,13 @@ const Index = () => {
     <MotionConfig reducedMotion="user">
       <Layout>
         <HeroSection />
-        <AboutSection />
-        <ExperienceSection />
         <ProjectsSection />
+        <GitHubActivitySection />
+        <ExperienceSection />
         <SkillsSection />
+        <AboutSection />
         <EducationSection />
         <BeyondCodeSection />
-        <GitHubActivitySection />
         <ContactSection />
       </Layout>
     </MotionConfig>

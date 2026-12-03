@@ -16,7 +16,9 @@ const Section = ({ id, title, children }: SectionProps) => (
         >
           {title}
         </h2>
-        <div className="min-w-0">{children}</div>
+        <div className="min-w-0" data-reveal>
+          {children}
+        </div>
       </div>
     </div>
   </section>
