@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import ProjectCard from "@/components/projects/ProjectCard";
-import { categories, moreProjects, type Category } from "@/content/projects";
+import { categories, moreProjectCards, type Category } from "@/content/projects";
+import { SHOW_TODOS } from "@/content/todo";
 import { profile } from "@/content/profile";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +10,7 @@ type Filter = Category | "All";
 
 const MoreProjects = () => {
   const [filter, setFilter] = useState<Filter>("All");
+  const moreProjects = moreProjectCards(SHOW_TODOS);
   const visible = filter === "All" ? moreProjects : moreProjects.filter((p) => p.categories.includes(filter));
   const options: Filter[] = ["All", ...categories.filter((c) => moreProjects.some((p) => p.categories.includes(c)))];
 

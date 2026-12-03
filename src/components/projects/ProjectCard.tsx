@@ -11,6 +11,8 @@ const iconLink =
 const ProjectCard = ({ project }: { project: Project }) => {
   const github = filled(project.github);
   const live = filled(project.live);
+  const description = filled(project.description);
+  const inProgress = project.badge === "In progress";
 
   return (
     <TiltCard className="relative h-full rounded-lg border border-border bg-card/70 p-6 transition-colors duration-300 focus-within:border-primary/50 hover:border-primary/40">
@@ -19,7 +21,14 @@ const ProjectCard = ({ project }: { project: Project }) => {
           <div className="min-w-0">
             <h4 className="font-heading text-lg font-semibold leading-snug text-foreground">{project.title}</h4>
             {project.badge && (
-              <p className="mt-1.5 inline-block rounded-full bg-primary/15 px-2 py-0.5 font-mono text-xs text-primary">
+              <p
+                className={
+                  inProgress
+                    ? "mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 px-2 py-0.5 font-mono text-xs text-amber-200"
+                    : "mt-1.5 inline-block rounded-full bg-primary/15 px-2 py-0.5 font-mono text-xs text-primary"
+                }
+              >
+                {inProgress && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-300" />}
                 {project.badge}
               </p>
             )}
@@ -57,9 +66,9 @@ const ProjectCard = ({ project }: { project: Project }) => {
             </div>
           )}
         </div>
-        <p className="mt-3 flex-1 text-pretty leading-relaxed text-muted-foreground">{project.description}</p>
+        <p className="mt-3 flex-1 text-pretty leading-relaxed text-muted-foreground">{description}</p>
         <div className="mt-2 flex flex-col items-start gap-1">
-          <TodoNote item={project.detail} />
+          <TodoNote item={project.description} />
           <TodoNote item={project.github} />
           <TodoNote item={project.live} />
         </div>

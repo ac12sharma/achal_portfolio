@@ -3,11 +3,7 @@ import { about } from "@/content/profile";
 
 const AboutSection = () => (
   <Section id="about" title="About">
-    <div className="max-w-[65ch] space-y-5 text-lead text-muted-foreground">
-      {about.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
-      ))}
-    </div>
+    <p className="max-w-[72ch] text-pretty text-lead text-muted-foreground md:text-xl md:leading-relaxed">{about}</p>
   </Section>
 );
 

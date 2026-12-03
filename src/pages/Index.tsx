@@ -25,11 +25,11 @@ const Index = () => {
   return (
     <Layout>
       <HeroSection />
+      <AboutSection />
       <ProjectsSection />
       <GitHubActivitySection />
       <ExperienceSection />
       <SkillsSection />
-      <AboutSection />
       <EducationSection />
       <BeyondCodeSection />
       <ContactSection />
