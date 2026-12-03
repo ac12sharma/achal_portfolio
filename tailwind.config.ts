@@ -2,12 +2,22 @@ import type { Config } from "tailwindcss";
 
 export default {
   darkMode: ["class"],
-  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  // Explicit folders: of shadcn's ui/ components only Button is used, and scanning the rest would
+  // ship ~30 KB of unused CSS. (A "!ui/**" negation also drops button.tsx, so list folders instead.)
+  // Add any new src/ folder here.
+  content: [
+    "./index.html",
+    "./src/*.{ts,tsx}",
+    "./src/{pages,content,hooks,lib}/**/*.{ts,tsx}",
+    "./src/components/*.{ts,tsx}",
+    "./src/components/projects/**/*.{ts,tsx}",
+    "./src/components/ui/button.tsx",
+  ],
   prefix: "",
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: { DEFAULT: "1.25rem", sm: "2rem" },
       screens: {
         "2xl": "1200px",
       },
@@ -58,7 +68,7 @@ export default {
         mono: ["var(--font-mono)"],
       },
       fontSize: {
-        display: ["clamp(4.5rem, 19vw, 15rem)", { lineHeight: "0.9", letterSpacing: "-0.025em" }],
+        display: ["clamp(4rem, 15vw, 12rem)", { lineHeight: "0.9", letterSpacing: "-0.025em" }],
         title: ["clamp(1.5rem, 2.2vw, 1.875rem)", { lineHeight: "1.15", letterSpacing: "-0.02em" }],
         lead: ["1.1875rem", { lineHeight: "1.65" }],
       },
@@ -88,10 +98,6 @@ export default {
           "0%, 100%": { opacity: "0.4" },
           "50%": { opacity: "0.8" },
         },
-        "blink": {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0" },
-        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -99,7 +105,6 @@ export default {
         "fade-up": "fade-up 0.6s ease-out forwards",
         "float": "float 6s ease-in-out infinite",
         "pulse-glow": "pulse-glow 4s ease-in-out infinite",
-        "blink": "blink 1s step-end infinite",
       },
     },
   },

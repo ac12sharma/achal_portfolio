@@ -1,3 +1,22 @@
+/*
+ * Display face, subset to the characters the site uses (46 KB instead of 77 KB) with both the
+ * weight and optical-size axes kept. Declared after the full Fontsource face (imported in
+ * main.tsx), so it wins for these characters; anything else falls back to the full file,
+ * which the browser only downloads if such a character appears. Regenerate with:
+ *   pyftsubset node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2 \
+ *     --unicodes="U+0020-007E,U+00A0,U+00B7,U+00D7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+2192" \
+ *     --flavor=woff2 --layout-features='kern,liga,calt,ccmp,locl,mark,mkmk' \
+ *     --output-file=src/assets/fonts/bricolage-grotesque-opsz-basic.woff2
+ */
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./assets/fonts/bricolage-grotesque-opsz-basic.woff2") format("woff2-variations");
+  unicode-range: U+0020-007E, U+00A0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2192;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -39,7 +58,7 @@
     --surface: 222 47% 11%;
     --surface-hover: 222 47% 14%;
 
-    --font-heading: 'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
+    --font-heading: 'Bricolage Grotesque Variable', 'IBM Plex Sans', system-ui, sans-serif;
     --font-body: 'IBM Plex Sans', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   }
@@ -100,6 +119,31 @@
 ::selection {
   background: hsl(var(--primary) / 0.25);
   color: hsl(var(--foreground));
+}
+
+/* Hero: the page's one orchestrated moment. CSS-only so it runs from server-rendered HTML before JS loads. */
+@keyframes hero-rise {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+@keyframes hero-fade {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-line { animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-line-2 { animation-delay: 0.08s; }
+.hero-fade { animation: hero-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both; }
+.hero-fade-late { animation-delay: 0.5s; }
+
+/* Subtle, one-time reveal for section content. Visible by default; hidden only after JS opts in. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  .reveal-ready [data-reveal] {
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 /* Native cursor is replaced by CustomCursor only where that component activates (same query). */

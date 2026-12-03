@@ -1,30 +1,28 @@
 import Section from "@/components/Section";
-
-const skillGroups = [
-  {
-    title: "Languages",
-    skills: ["Python", "C", "C++", "JavaScript", "SQL", "ARM Assembly"],
-  },
-  {
-    title: "Frameworks",
-    skills: ["Flask", "React", "REST APIs"],
-  },
-  {
-    title: "Tools",
-    skills: ["Git", "Docker", "Raspberry Pi", "Arduino", "Linux", "PostgreSQL", "MySQL"],
-  },
-];
+import SkillIcon from "@/components/SkillIcon";
+import { skillGroups } from "@/content/career";
 
 const SkillsSection = () => (
   <Section id="skills" title="Skills">
     <dl className="divide-y divide-border">
       {skillGroups.map((group) => (
-        <div
-          key={group.title}
-          className="grid gap-1 py-4 first:pt-1 lg:grid-cols-[9rem_1fr] lg:gap-8"
-        >
-          <dt className="pt-0.5 text-sm text-muted-foreground">{group.title}</dt>
-          <dd className="text-foreground">{group.skills.join(", ")}</dd>
+        <div key={group.title} className="grid gap-3 py-5 first:pt-1 lg:grid-cols-[9rem_1fr] lg:gap-8">
+          <dt className="pt-1 text-sm text-muted-foreground">{group.title}</dt>
+          <dd>
+            <ul className="flex flex-wrap gap-2">
+              {group.skills.map((skill) => (
+                <li
+                  key={skill.name}
+                  className="inline-flex items-center gap-2 rounded-md border border-border bg-card/50 px-2.5 py-1.5 text-sm text-foreground"
+                >
+                  <span className="text-muted-foreground">
+                    <SkillIcon name={skill.icon} size={15} />
+                  </span>
+                  {skill.name}
+                </li>
+              ))}
+            </ul>
+          </dd>
         </div>
       ))}
     </dl>

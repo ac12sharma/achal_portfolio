@@ -1,22 +1,11 @@
 import { Github, Linkedin, Mail } from "lucide-react";
-
-const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Projects", href: "#projects" },
-  { label: "Skills", href: "#skills" },
-  { label: "Education", href: "#education" },
-  { label: "Contact", href: "#contact" },
-];
+import { profile } from "@/content/profile";
+import { navSections } from "@/lib/nav";
 
 const socialLinks = [
-  { icon: Mail, href: "mailto:achalsharma975@gmail.com", label: "Email" },
-  { icon: Github, href: "https://github.com/ac12sharma", label: "GitHub" },
-  {
-    icon: Linkedin,
-    href: "https://www.linkedin.com/in/achal-sharma-8032822a1",
-    label: "LinkedIn",
-  },
+  { icon: Mail, href: `mailto:${profile.email}`, label: "Email" },
+  { icon: Github, href: profile.github, label: "GitHub" },
+  { icon: Linkedin, href: profile.linkedin, label: "LinkedIn" },
 ];
 
 const Footer = () => (
@@ -24,19 +13,19 @@ const Footer = () => (
     <div className="container mx-auto">
       <div className="flex flex-col md:flex-row items-center justify-between gap-8 mb-8">
         <div className="text-center md:text-left">
-          <a href="#" className="font-heading text-xl font-bold text-foreground" aria-label="Achal Sharma, back to top">
-            AS
+          <a href="/" className="font-heading text-xl font-bold text-foreground">
+            AS<span className="sr-only"> — Achal Sharma, home</span>
           </a>
           <p className="text-xs text-muted-foreground mt-1">
-            Computer Engineering · Trinity College Dublin
+            Full-stack engineer · Dublin
           </p>
         </div>
 
         <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-          {navLinks.map((link) => (
+          {navSections.map((link) => (
             <a
-              key={link.href}
-              href={link.href}
+              key={link.id}
+              href={`/#${link.id}`}
               className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               {link.label}
@@ -62,7 +51,7 @@ const Footer = () => (
 
       <div className="border-t border-border/50 pt-6 text-center">
         <p className="text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Achal Sharma · Built with React &amp; Tailwind CSS
+          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> Achal Sharma · Built with React &amp; Tailwind CSS
         </p>
       </div>
     </div>

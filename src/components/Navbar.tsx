@@ -1,114 +1,151 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { Download, Menu, Search, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { profile } from "@/content/profile";
+import { navSections } from "@/lib/nav";
+import { cn } from "@/lib/utils";
 
-const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Projects", href: "#projects" },
-  { label: "Skills", href: "#skills" },
-  { label: "Education", href: "#education" },
-  { label: "Contact", href: "#contact" },
-];
+const CommandMenu = lazy(() => import("@/components/CommandMenu"));
 
 const Navbar = () => {
+  const { pathname } = useLocation();
+  const onHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteLoaded, setPaletteLoaded] = useState(false);
+  const [shortcut, setShortcut] = useState("Ctrl K");
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 50);
+    handler();
     window.addEventListener("scroll", handler, { passive: true });
     return () => window.removeEventListener("scroll", handler);
   }, []);
 
   useEffect(() => {
-    const sectionIds = navLinks.map((link) => link.href.slice(1));
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘K");
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteLoaded(true);
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    if (!onHome) {
+      setActiveSection(pathname.startsWith("/projects/") ? "work" : "");
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) setActiveSection(entry.target.id);
         });
       },
-      { threshold: 0.35, rootMargin: "-80px 0px -40% 0px" }
+      { rootMargin: "-45% 0px -50% 0px" },
     );
-    sectionIds.forEach((id) => {
+    navSections.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, []);
+  }, [onHome, pathname]);
+
+  const openPalette = () => {
+    setPaletteLoaded(true);
+    setPaletteOpen(true);
+  };
+
+  const linkClass = (id: string) =>
+    cn(
+      "relative transition-colors duration-200",
+      activeSection === id
+        ? "text-foreground after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-full after:bg-primary"
+        : "text-muted-foreground hover:text-foreground",
+    );
 
   return (
     <nav
       aria-label="Primary"
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
-        scrolled ? "bg-background/80 backdrop-blur-xl border-b border-border" : "border-b border-transparent"
-      }`}
+      className={cn(
+        "fixed left-0 right-0 top-0 z-50 border-b transition-colors duration-300",
+        scrolled || mobileOpen ? "border-border bg-background/85 backdrop-blur-xl" : "border-transparent",
+      )}
     >
-      <div className="container mx-auto flex items-center justify-between py-4">
-        <a href="#" className="font-heading text-xl font-bold text-foreground" aria-label="Achal Sharma, back to top">
-          AS
+      <div className="container mx-auto flex items-center justify-between gap-4 py-3.5">
+        <a href="/" className="font-heading text-xl font-bold text-foreground">
+          AS<span className="sr-only"> — Achal Sharma, home</span>
         </a>
 
-        {/* Desktop */}
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => {
-            const active = activeSection === link.href.slice(1);
-            return (
-              <a
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "location" : undefined}
-                className={`text-sm transition-colors duration-200 ${
-                  active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {link.label}
-              </a>
-            );
-          })}
+        <div className="hidden items-center gap-7 text-sm md:flex">
+          {navSections.map(({ id, label }) => (
+            <a key={id} href={`/#${id}`} aria-current={activeSection === id ? "location" : undefined} className={linkClass(id)}>
+              {label}
+            </a>
+          ))}
         </div>
 
-        {/* Mobile toggle */}
-        <button
-          className="md:hidden text-foreground hover:text-primary transition-colors"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-menu"
-        >
-          {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openPalette}
+            className="hidden h-9 items-center gap-2 rounded-md border border-border px-2.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground lg:inline-flex"
+          >
+            <Search size={14} aria-hidden="true" />
+            <kbd className="font-mono">{shortcut}</kbd>
+            <span className="sr-only">Open quick navigation</span>
+          </button>
+          <Button asChild size="sm" variant="outline" className="gap-1.5">
+            <a href={profile.cv.href} download={profile.cv.downloadName} data-track="cv_download" data-track-location="nav">
+              <Download size={14} aria-hidden="true" />
+              CV
+            </a>
+          </Button>
+          <button
+            type="button"
+            className="-mr-2 inline-flex h-10 w-10 items-center justify-center text-foreground transition-colors hover:text-primary md:hidden"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+          >
+            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </div>
 
-      {/* Mobile menu */}
       {mobileOpen && (
-        <motion.div
-          id="mobile-menu"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border"
-        >
-          <div className="container mx-auto py-4 flex flex-col gap-4">
-            {navLinks.map((link) => {
-              const active = activeSection === link.href.slice(1);
-              return (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  aria-current={active ? "location" : undefined}
-                  className={`text-base transition-colors ${
-                    active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {link.label}
-                </a>
-              );
-            })}
+        <div id="mobile-menu" className="border-t border-border md:hidden">
+          <div className="container mx-auto flex flex-col py-2">
+            {navSections.map(({ id, label }) => (
+              <a
+                key={id}
+                href={`/#${id}`}
+                onClick={() => setMobileOpen(false)}
+                aria-current={activeSection === id ? "location" : undefined}
+                className={cn(
+                  "py-3 text-base transition-colors",
+                  activeSection === id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {label}
+              </a>
+            ))}
           </div>
-        </motion.div>
+        </div>
+      )}
+
+      {paletteLoaded && (
+        <Suspense fallback={null}>
+          <CommandMenu open={paletteOpen} onOpenChange={setPaletteOpen} />
+        </Suspense>
       )}
     </nav>
   );
