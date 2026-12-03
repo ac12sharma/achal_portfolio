@@ -1,4 +1,5 @@
 import Section from "@/components/Section";
+import { about } from "@/content/profile";
 
 const stats = [
   { value: "6+", label: "Projects" },
@@ -9,16 +10,9 @@ const stats = [
 const AboutSection = () => (
   <Section id="about" title="About">
     <div className="max-w-[65ch] space-y-5 text-lead text-muted-foreground">
-      <p>
-        I'm a final-year Computer Engineering student at Trinity College Dublin
-        with experience in full-stack development, machine learning, distributed
-        systems, and embedded programming.
-      </p>
-      <p>
-        I have worked on medical imaging AI systems, distributed network
-        simulations, embedded hardware firmware, and scalable backend web
-        applications.
-      </p>
+      {about.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
     </div>
 
     <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-6">

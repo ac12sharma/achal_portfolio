@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { education, profile } from "@/content/profile";
 
 const roles = [
   "Full-Stack Developer",
@@ -60,10 +61,10 @@ const HeroSection = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.9 }}
-          className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground"
+          className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-sm text-muted-foreground"
         >
-          <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-          Open to opportunities
+          <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
+          {profile.status.join(" · ")}
         </motion.p>
 
         <h1 className="font-heading text-display font-bold text-foreground">
@@ -79,7 +80,7 @@ const HeroSection = () => {
         >
           <div className="max-w-[60ch]">
             <p className="text-lead text-foreground">
-              Computer Engineering student at Trinity College Dublin.
+              Computer Engineering graduate, {education.school}.
             </p>
             <p className="mt-1 text-lead text-muted-foreground">
               Building intelligent systems, scalable backend architectures,
