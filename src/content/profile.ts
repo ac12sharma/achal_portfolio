@@ -24,6 +24,15 @@ export const profile = {
   },
 };
 
+export const proofPoints = [
+  { value: "91.5%", label: "accuracy on 500+ MRI scans (NIT Manipur research)" },
+  { value: "15%", label: "faster page loads shipped at TechMarbles" },
+  {
+    value: TODO("One real number from JobRadar or the coding agent (e.g. listings scored, issues resolved)"),
+    label: TODO("Short label for that number"),
+  },
+];
+
 export const meta = {
   title: "Achal Sharma — Full-stack Software Engineer, Dublin",
   description:

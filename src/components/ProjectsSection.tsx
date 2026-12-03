@@ -130,7 +130,7 @@ const TiltCard = ({ children, className }: { children: ReactNode; className?: st
 };
 
 const ProjectsSection = () => (
-  <Section id="projects" title="Projects">
+  <Section id="work" title="Projects">
     <ul className="grid gap-4 md:grid-cols-2">
       {projects.map((project) => (
         <li key={project.title}>
