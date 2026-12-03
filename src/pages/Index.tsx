@@ -8,6 +8,7 @@ import ExperienceSection from "@/components/ExperienceSection";
 import ProjectsSection from "@/components/ProjectsSection";
 import SkillsSection from "@/components/SkillsSection";
 import EducationSection from "@/components/EducationSection";
+import BeyondCodeSection from "@/components/BeyondCodeSection";
 import GitHubActivitySection from "@/components/GitHubActivitySection";
 import ContactSection from "@/components/ContactSection";
 import { meta } from "@/content/profile";
@@ -31,6 +32,7 @@ const Index = () => {
         <ProjectsSection />
         <SkillsSection />
         <EducationSection />
+        <BeyondCodeSection />
         <GitHubActivitySection />
         <ContactSection />
       </Layout>
