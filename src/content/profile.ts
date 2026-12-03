@@ -27,10 +27,7 @@ export const profile = {
 export const proofPoints = [
   { value: "91.5%", label: "accuracy on 500+ MRI scans (NIT Manipur research)" },
   { value: "15%", label: "faster page loads shipped at TechMarbles" },
-  {
-    value: TODO("One real number from JobRadar or the coding agent (e.g. listings scored, issues resolved)"),
-    label: TODO("Short label for that number"),
-  },
+  { value: "~3,000", label: "lines of code in JobRadar, deployed on Railway" },
 ];
 
 export const meta = {
@@ -46,7 +43,5 @@ export const education = {
   classification: TODO("Optional: degree classification (e.g. First Class Honours) once confirmed"),
 };
 
-export const about = [
-  "I'm a Computer Engineering graduate from Trinity College Dublin with experience in full-stack development, machine learning, distributed systems, and embedded programming.",
-  "I have worked on medical imaging AI systems, distributed network simulations, embedded hardware firmware, and scalable backend web applications.",
-];
+export const about =
+  "Trinity Computer Engineering graduate with internships in web development and ML research, and projects spanning embedded firmware to LLM agents.";

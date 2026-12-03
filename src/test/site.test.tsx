@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { headFor, prerenderPaths, render, renderHead } from "@/entry-server";
-import { featuredProjects, moreProjects, publishedCaseStudies } from "@/content/projects";
+import { featured, featuredProjects, moreProjectCards, moreProjects, publishedCaseStudies } from "@/content/projects";
+import { proofPoints } from "@/content/profile";
+import { isTodo } from "@/content/todo";
 import { SITE_URL } from "@/content/profile";
 
 describe("routes", () => {
@@ -60,5 +62,34 @@ describe("head tags", () => {
 
   it("marks unknown pages noindex", () => {
     expect(renderHead(headFor("/nope"))).toContain('<meta name="robots" content="noindex" />');
+  });
+});
+
+describe("what's shown", () => {
+  it("features only finished projects; in-progress work goes to More projects with a badge", () => {
+    expect(featured().map((p) => p.slug)).toEqual(["jobradar-dublin", "coding-agent"]);
+    const cloud = moreProjectCards(false).find((p) => p.title === "CloudSentinel");
+    expect(cloud?.badge).toBe("In progress");
+  });
+
+  it("hides projects without a description or link in production, but shows them in dev", () => {
+    expect(moreProjectCards(false).some((p) => p.title === "Daily Stride")).toBe(false);
+    expect(moreProjectCards(true).some((p) => p.title === "Daily Stride")).toBe(true);
+  });
+
+  it("has three proof points, all filled with real values", () => {
+    expect(proofPoints).toHaveLength(3);
+    expect(proofPoints.every((p) => !isTodo(p.value) && !isTodo(p.label))).toBe(true);
+  });
+
+  it("puts About right after the hero", () => {
+    const html = render("/");
+    expect(html.indexOf('id="about"')).toBeLessThan(html.indexOf('id="work"'));
+  });
+
+  it("ends case studies with Results or Next steps", () => {
+    for (const project of publishedCaseStudies()) {
+      expect(render(`/projects/${project.slug}`)).toMatch(/id="(results|next)"/);
+    }
   });
 });

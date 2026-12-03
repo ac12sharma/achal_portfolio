@@ -1,4 +1,5 @@
-import { TODO, filled, type Maybe, type Todo } from "./todo";
+import { pictureFor } from "@/lib/pictures";
+import { TODO, filled, type Maybe } from "./todo";
 
 export const categories = ["Full-stack", "AI/ML", "Systems", "Embedded"] as const;
 export type Category = (typeof categories)[number];
@@ -35,6 +36,11 @@ export interface Media {
 export interface FeaturedProject {
   slug: string;
   title: string;
+  /**
+   * Shown in "More projects" with an "In progress" badge until it has a screenshot and a
+   * live or GitHub link; then it moves into Featured automatically.
+   */
+  inProgress?: { categories: Category[] };
   /** One line: the problem it solves. */
   problem: Maybe<string>;
   /** One line: what I built. */
@@ -57,8 +63,8 @@ export interface FeaturedProject {
 export interface Project {
   title: string;
   badge?: string;
-  description: string;
-  detail?: Todo;
+  /** A project stays hidden in production until it has a description or a link. */
+  description: Maybe<string>;
   tech: string[];
   categories: Category[];
   github: Maybe<string>;
@@ -69,7 +75,8 @@ export const featuredProjects: FeaturedProject[] = [
   {
     slug: "jobradar-dublin",
     title: "JobRadar Dublin",
-    problem: TODO("One-line problem JobRadar solves (your words), e.g. why judging listings by hand didn't scale"),
+    // Drafted from the project description; reword in your own voice if you like.
+    problem: "Finding the right roles means checking job boards every day and judging each listing by hand.",
     built:
       "A full-stack job tracker: background scrapers collect listings and Claude scores each one.",
     tags: ["Flask", "PostgreSQL", "React", "Docker", "Claude API", "Railway"],
@@ -112,7 +119,8 @@ export const featuredProjects: FeaturedProject[] = [
   {
     slug: "coding-agent",
     title: "Autonomous Coding Agent",
-    problem: TODO("One-line problem the agent solves, in your words"),
+    // Drafted from the project description; reword in your own voice if you like.
+    problem: "Resolving a GitHub issue means finding the relevant code and writing a correct fix, which is slow to do by hand.",
     built:
       "An agent that resolves GitHub issues end to end on a local Qwen2.5-Coder 3B, with retrieval and best-of-N attempts.",
     tags: ["Python", "Ollama", "Qwen2.5-Coder 3B", "RAG", "Redis", "Flask", "React"],
@@ -154,6 +162,7 @@ export const featuredProjects: FeaturedProject[] = [
   {
     slug: "cloudsentinel",
     title: "CloudSentinel",
+    inProgress: { categories: ["AI/ML", "Systems"] },
     problem: TODO("One-line problem CloudSentinel solves"),
     built: "An autonomous multi-agent system for AWS incident response.",
     tags: ["AWS", "Multi-agent"],
@@ -186,8 +195,7 @@ export const moreProjects: Project[] = [
   },
   {
     title: "Daily Stride",
-    description: "A fitness app built with React Native.",
-    detail: TODO("One line on what Daily Stride does (tracks what? for whom?)"),
+    description: TODO("One line on what Daily Stride does (tracks what? for whom?); it stays hidden until this or a link is filled in"),
     tech: ["React Native"],
     categories: ["Full-stack"],
     github: TODO("Daily Stride repo URL"),
@@ -224,8 +232,37 @@ export const moreProjects: Project[] = [
   },
 ];
 
-/** A case study page is published only once it has real content to show. */
-export const hasCaseStudy = (project: FeaturedProject) => filled(project.caseStudy.approach) !== undefined;
+const hasScreenshot = (project: FeaturedProject) =>
+  Boolean(pictureFor(filled(project.media.image)) || filled(project.media.video));
+
+const hasLink = (project: { live?: Maybe<string>; github: Maybe<string> }) =>
+  Boolean(filled(project.live) || filled(project.github));
+
+/** Featured = strong enough to lead: not marked in progress, or in progress but now has a screenshot and a link. */
+export const isFeatured = (project: FeaturedProject) =>
+  !project.inProgress || (hasScreenshot(project) && hasLink(project));
+
+export const featured = () => featuredProjects.filter(isFeatured);
+
+/** Projects for the compact grid: in-progress featured work first, then the rest. Unfinished entries hide in production. */
+export const moreProjectCards = (showTodos: boolean): Project[] => [
+  ...featuredProjects
+    .filter((p) => !isFeatured(p))
+    .map((p) => ({
+      title: p.title,
+      badge: "In progress",
+      description: p.built,
+      tech: p.tags,
+      categories: p.inProgress!.categories,
+      github: p.github,
+      live: p.live,
+    })),
+  ...moreProjects.filter((p) => showTodos || filled(p.description) !== undefined || hasLink(p)),
+];
+
+/** A case study page is published only once the project is featured and has real content to show. */
+export const hasCaseStudy = (project: FeaturedProject) =>
+  isFeatured(project) && filled(project.caseStudy.approach) !== undefined;
 
 export const publishedCaseStudies = () => featuredProjects.filter(hasCaseStudy);
 
