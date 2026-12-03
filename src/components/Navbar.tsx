@@ -3,12 +3,12 @@ import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Work", href: "#work" },
-  { label: "Skills", href: "#skills" },
-  { label: "Education", href: "#education" },
-  { label: "Contact", href: "#contact" },
+  { label: "About", href: "/#about" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Work", href: "/#work" },
+  { label: "Skills", href: "/#skills" },
+  { label: "Education", href: "/#education" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 const Navbar = () => {
@@ -23,7 +23,7 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    const sectionIds = navLinks.map((link) => link.href.slice(1));
+    const sectionIds = navLinks.map((link) => link.href.slice(2));
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -47,14 +47,14 @@ const Navbar = () => {
       }`}
     >
       <div className="container mx-auto flex items-center justify-between py-4">
-        <a href="#" className="font-heading text-xl font-bold text-foreground" aria-label="Achal Sharma, back to top">
+        <a href="/" className="font-heading text-xl font-bold text-foreground" aria-label="Achal Sharma, back to top">
           AS
         </a>
 
         {/* Desktop */}
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => {
-            const active = activeSection === link.href.slice(1);
+            const active = activeSection === link.href.slice(2);
             return (
               <a
                 key={link.href}
@@ -92,7 +92,7 @@ const Navbar = () => {
         >
           <div className="container mx-auto py-4 flex flex-col gap-4">
             {navLinks.map((link) => {
-              const active = activeSection === link.href.slice(1);
+              const active = activeSection === link.href.slice(2);
               return (
                 <a
                   key={link.href}

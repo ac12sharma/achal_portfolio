@@ -1,16 +1,16 @@
-import { ExternalLink, Github } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ExternalLink, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import TodoNote from "@/components/TodoNote";
 import ProjectMedia from "@/components/projects/ProjectMedia";
 import { pictureFor } from "@/lib/pictures";
 import Pills from "@/components/projects/Pills";
-import type { FeaturedProject } from "@/content/projects";
+import { hasCaseStudy, type FeaturedProject } from "@/content/projects";
 import { SHOW_TODOS, filled } from "@/content/todo";
 import { cn } from "@/lib/utils";
 
 interface FeaturedProjectCardProps {
   project: FeaturedProject;
-  caseStudyLink?: React.ReactNode;
 }
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
@@ -20,7 +20,8 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
   </div>
 );
 
-const FeaturedProjectCard = ({ project, caseStudyLink }: FeaturedProjectCardProps) => {
+const FeaturedProjectCard = ({ project }: FeaturedProjectCardProps) => {
+  const caseStudy = hasCaseStudy(project) || SHOW_TODOS;
   const problem = filled(project.problem);
   const result = filled(project.result);
   const live = filled(project.live);
@@ -45,7 +46,13 @@ const FeaturedProjectCard = ({ project, caseStudyLink }: FeaturedProjectCardProp
 
       <div className="flex flex-col p-6 md:p-8">
         <h3 id={`${project.slug}-title`} className="font-heading text-2xl font-semibold text-foreground">
-          {project.title}
+          {caseStudy ? (
+            <Link to={`/projects/${project.slug}`} className="transition-colors hover:text-primary">
+              {project.title}
+            </Link>
+          ) : (
+            project.title
+          )}
         </h3>
 
         <dl className="mt-5 space-y-3 text-muted-foreground">
@@ -93,7 +100,15 @@ const FeaturedProjectCard = ({ project, caseStudyLink }: FeaturedProjectCardProp
               </a>
             </Button>
           )}
-          {caseStudyLink}
+          {caseStudy && (
+            <Button asChild size="sm" variant="ghost" className="gap-1.5 text-muted-foreground hover:text-foreground">
+              <Link to={`/projects/${project.slug}`}>
+                Case study
+                <span className="sr-only">: {project.title}</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
           <TodoNote item={project.live} />
           <TodoNote item={project.github} />
         </div>

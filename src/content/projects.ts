@@ -229,5 +229,10 @@ export const hasCaseStudy = (project: FeaturedProject) => filled(project.caseStu
 
 export const publishedCaseStudies = () => featuredProjects.filter(hasCaseStudy);
 
+export const caseStudyMeta = (project: FeaturedProject) => ({
+  title: `${project.title} — case study | Achal Sharma`,
+  description: project.built,
+});
+
 export const findFeatured = (slug: string) => featuredProjects.find((p) => p.slug === slug);
 
