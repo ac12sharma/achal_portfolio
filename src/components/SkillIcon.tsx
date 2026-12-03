@@ -4,6 +4,7 @@ import {
 } from "simple-icons";
 import { Cloud, Database, FileSearch, Workflow, type LucideIcon } from "lucide-react";
 import type { SkillIcon as SkillIconName } from "@/content/career";
+import { useMounted } from "@/hooks/use-mounted";
 
 const brands = {
   python: siPython, typescript: siTypescript, javascript: siJavascript, c: siC, cplusplus: siCplusplus,
@@ -14,7 +15,11 @@ const brands = {
 // No brand mark: generic concepts, and AWS (not in simple-icons for trademark reasons).
 const generic: Record<string, LucideIcon> = { sql: Database, cicd: Workflow, aws: Cloud, rag: FileSearch };
 
+// Brand paths are large (up to 5 KB each) and these icons are decorative and below the fold,
+// so they're drawn after hydration into a fixed-size slot instead of bloating the HTML.
 const SkillIcon = ({ name, size = 16 }: { name: SkillIconName; size?: number }) => {
+  const mounted = useMounted();
+  if (!mounted) return <span aria-hidden="true" className="inline-block shrink-0" style={{ width: size, height: size }} />;
   const Generic = generic[name];
   if (Generic) return <Generic size={size} aria-hidden="true" className="shrink-0" />;
   const icon = brands[name as keyof typeof brands];

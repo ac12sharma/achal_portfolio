@@ -2,8 +2,17 @@ import type { Config } from "tailwindcss";
 
 export default {
   darkMode: ["class"],
-  // Only shadcn's Button is used; scanning the other unused ui/ files would ship their CSS.
-  content: ["./index.html", "./src/**/*.{ts,tsx}", "!./src/components/ui/**", "./src/components/ui/button.tsx"],
+  // Explicit folders: of shadcn's ui/ components only Button is used, and scanning the rest would
+  // ship ~30 KB of unused CSS. (A "!ui/**" negation also drops button.tsx, so list folders instead.)
+  // Add any new src/ folder here.
+  content: [
+    "./index.html",
+    "./src/*.{ts,tsx}",
+    "./src/{pages,content,hooks,lib}/**/*.{ts,tsx}",
+    "./src/components/*.{ts,tsx}",
+    "./src/components/projects/**/*.{ts,tsx}",
+    "./src/components/ui/button.tsx",
+  ],
   prefix: "",
   theme: {
     container: {
