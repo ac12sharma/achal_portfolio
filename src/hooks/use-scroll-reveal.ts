@@ -26,7 +26,13 @@ export const useScrollReveal = (key: string) => {
       if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("is-revealed");
       else io.observe(el);
     });
+    // Keyboard focus can land in a block before it scrolls into view: show it immediately.
+    const onFocus = (e: FocusEvent) => (e.target as Element).closest?.("[data-reveal]")?.classList.add("is-revealed");
+    document.addEventListener("focusin", onFocus);
     root.classList.add("reveal-ready");
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      document.removeEventListener("focusin", onFocus);
+    };
   }, [key]);
 };

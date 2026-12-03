@@ -21,7 +21,7 @@ if (!HEAD.test(template) || !template.includes("<!--app-->")) {
 
 // Preload the two fonts visible above the fold so text paints in its final face sooner.
 const assets = await fs.readdir(path.join(dist, "assets"));
-const preloads = ["bricolage-grotesque-latin-opsz-normal-", "ibm-plex-sans-latin-400-normal-"]
+const preloads = ["bricolage-grotesque-opsz-basic-", "ibm-plex-sans-latin-400-normal-"]
   .map((prefix) => assets.find((f) => f.startsWith(prefix) && f.endsWith(".woff2")))
   .filter(Boolean)
   .map((file) => `<link rel="preload" href="/assets/${file}" as="font" type="font/woff2" crossorigin />`);

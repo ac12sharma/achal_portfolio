@@ -1,3 +1,22 @@
+/*
+ * Display face, subset to the characters the site uses (46 KB instead of 77 KB) with both the
+ * weight and optical-size axes kept. Declared after the full Fontsource face (imported in
+ * main.tsx), so it wins for these characters; anything else falls back to the full file,
+ * which the browser only downloads if such a character appears. Regenerate with:
+ *   pyftsubset node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2 \
+ *     --unicodes="U+0020-007E,U+00A0,U+00B7,U+00D7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+2192" \
+ *     --flavor=woff2 --layout-features='kern,liga,calt,ccmp,locl,mark,mkmk' \
+ *     --output-file=src/assets/fonts/bricolage-grotesque-opsz-basic.woff2
+ */
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./assets/fonts/bricolage-grotesque-opsz-basic.woff2") format("woff2-variations");
+  unicode-range: U+0020-007E, U+00A0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2192;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
