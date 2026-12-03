@@ -62,38 +62,59 @@ const AnimatedBackground = () => {
         }
       });
 
-      animationId = requestAnimationFrame(draw);
+      if (running) animationId = requestAnimationFrame(draw);
     };
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let running = false;
+    let width = 0;
 
-    const handleResize = () => {
-      resize();
-      initParticles();
-      if (reduceMotion) drawStatic();
-    };
-
-    // Reduced motion: render a single still frame instead of a running loop.
-    const drawStatic = () => {
+    const start = () => {
+      if (running || reduceMotion || document.hidden) return;
+      running = true;
       draw();
+    };
+    const stop = () => {
+      running = false;
       cancelAnimationFrame(animationId);
     };
 
-    resize();
-    initParticles();
-    if (reduceMotion) drawStatic();
-    else draw();
-    window.addEventListener("resize", handleResize);
+    // Mobile browsers fire resize when the URL bar hides; only re-seed when the width changes.
+    const handleResize = () => {
+      const widthChanged = window.innerWidth !== width;
+      width = window.innerWidth;
+      resize();
+      if (widthChanged) initParticles();
+      if (reduceMotion) {
+        draw();
+        cancelAnimationFrame(animationId);
+      }
+    };
+
+    const onVisibility = () => (document.hidden ? stop() : start());
+
+    // Decorative only: wait until the page is idle so it never competes with first paint.
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
+    const cancelIdle = window.cancelIdleCallback ?? window.clearTimeout;
+    const idleId = idle(() => {
+      handleResize();
+      start();
+      window.addEventListener("resize", handleResize);
+      document.addEventListener("visibilitychange", onVisibility);
+    });
 
     return () => {
-      cancelAnimationFrame(animationId);
+      cancelIdle(idleId);
+      stop();
       window.removeEventListener("resize", handleResize);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className="fixed inset-0 pointer-events-none"
       style={{ zIndex: 0 }}
     />

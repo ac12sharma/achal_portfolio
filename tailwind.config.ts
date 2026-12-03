@@ -2,7 +2,8 @@ import type { Config } from "tailwindcss";
 
 export default {
   darkMode: ["class"],
-  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  // Only shadcn's Button is used; scanning the other unused ui/ files would ship their CSS.
+  content: ["./index.html", "./src/**/*.{ts,tsx}", "!./src/components/ui/**", "./src/components/ui/button.tsx"],
   prefix: "",
   theme: {
     container: {

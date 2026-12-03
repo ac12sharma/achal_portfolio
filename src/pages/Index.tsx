@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { MotionConfig } from "framer-motion";
 import Layout from "@/components/Layout";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
@@ -24,19 +23,17 @@ const Index = () => {
   }, [hash]);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <Layout>
-        <HeroSection />
-        <ProjectsSection />
-        <GitHubActivitySection />
-        <ExperienceSection />
-        <SkillsSection />
-        <AboutSection />
-        <EducationSection />
-        <BeyondCodeSection />
-        <ContactSection />
-      </Layout>
-    </MotionConfig>
+    <Layout>
+      <HeroSection />
+      <ProjectsSection />
+      <GitHubActivitySection />
+      <ExperienceSection />
+      <SkillsSection />
+      <AboutSection />
+      <EducationSection />
+      <BeyondCodeSection />
+      <ContactSection />
+    </Layout>
   );
 };
 

@@ -1,99 +1,91 @@
-import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 
+// Must match the CSS query in index.css that hides the native cursor.
+const QUERY = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+const INTERACTIVE = "a, button, [role='button'], input, textarea, select, label, [tabindex]";
+
+/** Dot that tracks the pointer and a ring that trails it; desktop only, off for reduced motion. */
 const CustomCursor = () => {
-  const cursorX = useMotionValue(-200);
-  const cursorY = useMotionValue(-200);
-
-  // Dot: nearly instant
-  const dotX = useSpring(cursorX, { damping: 50, stiffness: 1500, mass: 0.2 });
-  const dotY = useSpring(cursorY, { damping: 50, stiffness: 1500, mass: 0.2 });
-  // Ring: noticeably lags behind
-  const ringX = useSpring(cursorX, { damping: 28, stiffness: 220, mass: 0.8 });
-  const ringY = useSpring(cursorY, { damping: 28, stiffness: 220, mass: 0.8 });
-
-  const [hovered, setHovered] = useState(false);
-  const [clicked, setClicked] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const dot = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    // Must match the CSS query in index.css that hides the native cursor.
-    const query = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
-    if (!window.matchMedia(query).matches) return;
-    setEnabled(true);
+    setEnabled(window.matchMedia(QUERY).matches);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled || !dot.current || !ring.current) return;
+    const d = dot.current;
+    const r = ring.current;
+    let mx = -100, my = -100, rx = -100, ry = -100;
+    let hovered = false, pressed = false, raf = 0;
+
+    const render = () => {
+      rx += (mx - rx) * 0.2;
+      ry += (my - ry) * 0.2;
+      const ringScale = pressed ? 0.65 : hovered ? 1.45 : 1;
+      d.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%) scale(${hovered ? 0.6 : 1})`;
+      r.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${ringScale})`;
+      raf = Math.abs(mx - rx) > 0.1 || Math.abs(my - ry) > 0.1 ? requestAnimationFrame(render) : 0;
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(render);
+    };
+    const show = (visible: boolean) => {
+      d.style.opacity = r.style.opacity = visible ? "1" : "0";
+    };
 
     const onMove = (e: MouseEvent) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
-      setVisible(true);
+      mx = e.clientX;
+      my = e.clientY;
+      show(true);
+      kick();
     };
     const onOver = (e: MouseEvent) => {
-      const el = (e.target as HTMLElement).closest(
-        "a, button, [role='button'], input, textarea, select, label, [tabindex]"
-      );
-      setHovered(!!el);
+      hovered = Boolean((e.target as Element).closest?.(INTERACTIVE));
+      r.style.borderColor = hovered ? "hsl(var(--primary) / 0.85)" : "";
+      kick();
     };
-    const onDown = () => setClicked(true);
-    const onUp = () => setClicked(false);
-    const onLeave = () => setVisible(false);
-    const onEnter = () => setVisible(true);
+    const onDown = () => {
+      pressed = true;
+      kick();
+    };
+    const onUp = () => {
+      pressed = false;
+      kick();
+    };
+    const onLeave = () => show(false);
 
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseover", onOver);
+    window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("mouseover", onOver, { passive: true });
     window.addEventListener("mousedown", onDown);
     window.addEventListener("mouseup", onUp);
     document.addEventListener("mouseleave", onLeave);
-    document.addEventListener("mouseenter", onEnter);
-
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseover", onOver);
       window.removeEventListener("mousedown", onDown);
       window.removeEventListener("mouseup", onUp);
       document.removeEventListener("mouseleave", onLeave);
-      document.removeEventListener("mouseenter", onEnter);
     };
-  }, []);
+  }, [enabled]);
 
   if (!enabled) return null;
 
   return (
     <>
-      {/* Outer ring — springs behind the real cursor */}
-      <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-[9998]"
-        style={{ x: ringX, y: ringY }}
-      >
-        <motion.div
-          animate={{
-            width: clicked ? 24 : hovered ? 54 : 38,
-            height: clicked ? 24 : hovered ? 54 : 38,
-            borderColor: hovered
-              ? "rgba(96,165,250,0.8)"
-              : "rgba(96,165,250,0.45)",
-            opacity: visible ? 1 : 0,
-          }}
-          transition={{ type: "spring", damping: 22, stiffness: 350, mass: 0.5 }}
-          className="rounded-full border -translate-x-1/2 -translate-y-1/2"
-        />
-      </motion.div>
-
-      {/* Inner dot — tracks cursor precisely */}
-      <motion.div
-        className="pointer-events-none fixed left-0 top-0 z-[9999]"
-        style={{ x: dotX, y: dotY }}
-      >
-        <motion.div
-          animate={{
-            width: hovered ? 5 : 8,
-            height: hovered ? 5 : 8,
-            opacity: visible ? (clicked ? 0.5 : 1) : 0,
-          }}
-          transition={{ duration: 0.12 }}
-          className="rounded-full bg-primary -translate-x-1/2 -translate-y-1/2"
-        />
-      </motion.div>
+      <div
+        ref={ring}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[9998] h-9 w-9 rounded-full border border-primary/45 opacity-0 transition-[opacity,border-color] duration-200 will-change-transform"
+      />
+      <div
+        ref={dot}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[9999] h-2 w-2 rounded-full bg-primary opacity-0 transition-opacity duration-200 will-change-transform"
+      />
     </>
   );
 };
